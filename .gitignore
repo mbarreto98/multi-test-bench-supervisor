@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Reference material (heavy PDFs, manuals)
+reference/
+
+# Binary documents (PDF, DOCX, PPTX)
+*.pdf
+*.docx
+*.pptx
+*.doc
+
+# Presentation slide assets (heavy images)
+deliverables/apresentacao/template_assets/
+
+# Claude Code internal
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Environment
+.env
+.env.local

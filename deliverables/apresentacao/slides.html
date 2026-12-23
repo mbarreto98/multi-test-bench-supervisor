@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Test Bench Supervisor — PRINT6</title>
+
+  <!-- Reveal.js 5.x -->
+  <link rel="stylesheet" href="https://unpkg.com/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://unpkg.com/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+
+  <!-- Fonts: Montserrat (titulos) + Calibri fallback (corpo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ============================================================
+       PALETA SENAI — extraida do template_apresentacao.pptx
+       ============================================================ */
+    :root {
+      --senai-red:       #E51E3C;
+      --senai-red-dark:  #B11A2D;
+      --title-dark:      #404040;
+      --text-body:       #595959;
+      --text-light:      #808080;
+      --bg-white:        #FFFFFF;
+      --bg-gray-panel:   #E6E6E6;
+      --bg-gray-light:   #F6F6F6;
+    }
+
+    /* ============================================================
+       BASE REVEAL OVERRIDES
+       ============================================================ */
+    .reveal {
+      font-family: 'Calibri Light', 'Calibri', 'Segoe UI', system-ui, sans-serif;
+      font-size: 24px;
+      color: var(--text-body);
+    }
+    .reveal .slides { text-align: left; }
+    .reveal .slides section {
+      padding: 0;
+      box-sizing: border-box;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* ============================================================
+       TIPOGRAFIA
+       ============================================================ */
+    .reveal h1, .reveal h2, .reveal h3 {
+      font-family: 'Montserrat', 'Arial Black', sans-serif;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .reveal h2 {
+      font-size: 1.5em;
+      font-weight: 700;
+      color: var(--title-dark);
+      margin: 0 0 4px 0;
+    }
+    .reveal h3 {
+      font-size: 1.0em;
+      font-weight: 700;
+      color: var(--title-dark);
+      margin: 0 0 12px 0;
+    }
+    .reveal p {
+      font-size: 0.85em;
+      line-height: 1.6;
+      margin: 6px 0;
+    }
+    .reveal ul {
+      list-style: disc;
+      padding-left: 20px;
+      margin: 6px 0;
+    }
+    .reveal li {
+      font-size: 0.85em;
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+    .reveal strong { color: var(--title-dark); }
+
+    /* ============================================================
+       SLIDE CONTENT LAYOUTS
+       Backgrounds from template_assets/ (extracted from PPTX)
+       - image1.jpeg = cover (red SENAI)
+       - image3.png  = content (white, red bar left, SENAI logo top-right, gray panel right)
+       - image2.jpeg = content alt (white, red bar left, SENAI logo bottom-right)
+       ============================================================ */
+
+    /* Content area: offset for the red left bar (~80px) */
+    .slide-content {
+      position: absolute;
+      top: 50px;
+      left: 80px;
+      right: 40px;
+      bottom: 40px;
+    }
+
+    /* Wider content (no right panel) */
+    .slide-content.full {
+      right: 40px;
+    }
+
+    /* Content with right panel (Master 3 - gray panel starts ~55%) */
+    .slide-content.with-panel {
+      right: 40px;
+    }
+
+    /* ---- Red accent bar under title (matches template) ---- */
+    .accent-bar {
+      width: 300px;
+      height: 6px;
+      background: var(--senai-red);
+      margin: 8px 0 20px 0;
+      border-radius: 0;
+    }
+
+    /* ---- Two-column layout ---- */
+    .two-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      align-items: start;
+    }
+    /* For slides with the gray panel on the right */
+    .two-columns.panel {
+      grid-template-columns: 55% 40%;
+    }
+
+    /* ---- Table style matching SENAI template ---- */
+    .table-senai {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8em;
+      margin-top: 10px;
+    }
+    .table-senai th {
+      background: var(--senai-red);
+      color: white;
+      padding: 8px 12px;
+      text-align: left;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+    .table-senai td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #ddd;
+      color: var(--text-body);
+    }
+    .table-senai tr:nth-child(even) td {
+      background: var(--bg-gray-light);
+    }
+
+    /* ---- Placeholders for future content ---- */
+    .placeholder {
+      border: 2px dashed #bbb;
+      border-radius: 8px;
+      padding: 30px 16px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 0.75em;
+      font-style: italic;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
+      background: rgba(230,230,230,0.3);
+    }
+    .placeholder .ph-icon {
+      font-size: 2em;
+      margin-bottom: 6px;
+      font-style: normal;
+    }
+
+    /* ---- Cards ---- */
+    .card {
+      background: var(--bg-gray-light);
+      border-left: 4px solid var(--senai-red);
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      border-radius: 0 6px 6px 0;
+    }
+    .card h3 {
+      font-size: 0.9em;
+      margin-bottom: 6px;
+    }
+    .card p, .card li {
+      font-size: 0.8em;
+    }
+
+    /* ---- Figure container ---- */
+    .figure-container {
+      text-align: center;
+    }
+    .figure-container img {
+      max-height: 300px;
+      max-width: 100%;
+      border: 1px solid #ddd;
+    }
+    .figure-caption {
+      font-size: 0.6em;
+      color: var(--text-light);
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    /* ============================================================
+       COVER SLIDE (Slide 1) — Red background
+       ============================================================ */
+    .cover-layout {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: grid;
+      grid-template-columns: 50% 50%;
+    }
+    .cover-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 40px 60px 80px;
+      color: white;
+    }
+    .cover-left .institution {
+      font-family: 'Calibri Light', sans-serif;
+      font-size: 1.3em;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 30px;
+    }
+    .cover-left .project-label {
+      font-family: 'Calibri Light', sans-serif;
+      font-size: 1.3em;
+      font-weight: 700;
+    }
+    .cover-left .project-title {
+      font-family: 'Calibri Light', sans-serif;
+      font-size: 1.15em;
+      font-weight: 400;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+    .cover-left .campus {
+      font-family: 'Calibri Light', sans-serif;
+      font-size: 0.85em;
+      font-weight: 700;
+      margin-top: auto;
+    }
+    .cover-right {
+      position: relative;
+    }
+    /* White panel overlay on the right (matches template Retangulo 9) */
+    .cover-right .white-panel {
+      position: absolute;
+      top: 1%;
+      left: 0;
+      width: 98%;
+      height: 93%;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-right .white-panel .placeholder {
+      width: 90%;
+      height: 80%;
+      border-color: #ccc;
+    }
+    .cover-team {
+      position: absolute;
+      bottom: 50px;
+      right: 30px;
+      color: white;
+      font-family: 'Calibri Light', sans-serif;
+      font-size: 0.85em;
+      font-weight: 700;
+      line-height: 1.8;
+      text-align: left;
+    }
+
+    /* ============================================================
+       CONTENT SLIDE — section title style
+       ============================================================ */
+    .section-title-slide {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 80px;
+    }
+    .section-title-slide h2 {
+      font-size: 2.0em;
+      color: var(--title-dark);
+    }
+
+    /* ============================================================
+       COMPETENCIA GRID
+       ============================================================ */
+    .competencia-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 0.72em;
+    }
+    .competencia-item {
+      background: var(--bg-gray-light);
+      padding: 6px 10px;
+      border-left: 3px solid var(--senai-red);
+      color: var(--text-body);
+    }
+    .competencia-item.gestao {
+      border-left-color: var(--text-light);
+    }
+
+    /* ============================================================
+       SAFETY LAYERS
+       ============================================================ */
+    .safety-layer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-gray-light);
+      padding: 8px 14px;
+      margin-bottom: 6px;
+      border-left: 4px solid var(--senai-red);
+      font-size: 0.8em;
+    }
+    .safety-num {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.1em;
+      color: var(--senai-red);
+      min-width: 24px;
+    }
+
+    /* ============================================================
+       STATE MACHINE
+       ============================================================ */
+    .state-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 14px 0;
+    }
+    .state-box {
+      background: var(--bg-gray-light);
+      border: 2px solid var(--senai-red);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.75em;
+      color: var(--title-dark);
+      text-align: center;
+    }
+    .state-box.active { border-color: #22c55e; color: #16a34a; }
+    .state-box.fault  { border-color: var(--senai-red); color: var(--senai-red); background: #fef2f2; }
+    .state-arrow { color: var(--text-light); font-size: 1.1em; }
+
+    /* ============================================================
+       VS TABLE (antes/depois)
+       ============================================================ */
+    .vs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78em;
+    }
+    .vs-table th {
+      padding: 10px 14px;
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      color: white;
+    }
+    .vs-table th:first-child { background: var(--senai-red); }
+    .vs-table th:last-child  { background: #22c55e; }
+    .vs-table td {
+      padding: 8px 14px;
+      border-bottom: 1px solid #ddd;
+      text-align: center;
+      font-size: 0.95em;
+    }
+
+    /* ============================================================
+       TIMELINE SEGMENTS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 10px 0;
+    }
+    .segment {
+      border-radius: 4px;
+      padding: 8px 14px;
+      text-align: center;
+      font-size: 0.7em;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      min-width: 80px;
+    }
+    .segment.ramp  { background: #f59e0b; color: #000; }
+    .segment.load  { background: var(--senai-red); color: #fff; }
+    .segment.load2 { background: #ef4444; color: #fff; }
+    .segment.load3 { background: var(--senai-red-dark); color: #fff; }
+
+    /* ============================================================
+       SLIDE ENCERRAMENTO
+       ============================================================ */
+    .slide-end-layout {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .slide-end-layout h1 {
+      font-size: 3em;
+      color: white;
+      font-weight: 800;
+    }
+    .slide-end-layout .team-names {
+      color: white;
+      font-size: 0.9em;
+      line-height: 2;
+      margin-top: 24px;
+      font-weight: 700;
+    }
+
+    /* ============================================================
+       HIGHLIGHT BOX
+       ============================================================ */
+    .highlight-box {
+      background: var(--senai-red);
+      color: white;
+      padding: 14px 20px;
+      margin: 12px 0;
+      font-size: 0.85em;
+      font-weight: 500;
+    }
+
+    /* ---- Hide default slide number styling, keep it clean ---- */
+    .reveal .slide-number {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      color: var(--text-light);
+      background: transparent;
+      right: 16px;
+      bottom: 10px;
+    }
+
+    /* ---- Metric cards (big numbers) ---- */
+    .metrics {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .metric {
+      text-align: center;
+      background: var(--bg-gray-light);
+      padding: 14px 24px;
+      border-top: 4px solid var(--senai-red);
+      min-width: 120px;
+    }
+    .metric .value {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.8em;
+      font-weight: 800;
+      color: var(--senai-red);
+    }
+    .metric .label {
+      font-size: 0.65em;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================================================ -->
+<!-- SLIDE 1: CAPA                                                 -->
+<!-- ============================================================ -->
+<section data-background-image="template_assets/image1.jpeg" data-background-size="cover">
+  <div class="cover-layout">
+    <div class="cover-left">
+      <div class="institution">
+        CENTRO UNIVERSITARIO<br>
+        SENAI SAO PAULO
+      </div>
+      <div class="project-label">Projeto Integrador VI</div>
+      <div class="project-title">
+        Multi-Test Bench Supervisor —<br>
+        Sistema de Controle e Automacao de Carga<br>
+        para Motores de Inducao Trifasicos
+      </div>
+      <div class="campus">Campus Vila Mariana — 2026</div>
+    </div>
+    <div class="cover-right">
+      <div class="white-panel">
+        <div class="placeholder">
+          <span class="ph-icon">📷</span>
+          Foto do grupo / bancada
+        </div>
+      </div>
+      <div class="cover-team">
+        Andre Guilherme Cruz<br>
+        Henrique Paulino Belisse<br>
+        Joao Victor Marques Bernardo<br>
+        Marcos Vinicius Barreto Lima
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Slide de abertura. Aguardar todos se posicionarem.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 2: SUMARIO                                              -->
+<!-- ============================================================ -->
+<section data-background-image="template_assets/image2.jpeg" data-background-size="cover">
+  <div class="slide-content">
+    <h2>SUMARIO</h2>
+    <div class="accent-bar"></div>
+    <div style="margin-top: 10px; font-size: 1.05em; line-height: 2.2;">
+      <ol style="padding-left: 24px; list-style: decimal;">
+        <li style="font-size:0.9em;">Introducao e Contexto Industrial</li>
+        <li style="font-size:0.9em;">Objetivos</li>
+        <li style="font-size:0.9em;">Metodologia</li>
+        <li style="font-size:0.9em;">Fundamentacao Teorica</li>
+        <li style="font-size:0.9em;">Arquitetura do Sistema — Hardware e Comunicacao</li>
+        <li style="font-size:0.9em;">Arquitetura do Sistema — Software Embarcado</li>
+        <li style="font-size:0.9em;">Arquitetura do Sistema — Interface de Supervisao</li>
+        <li style="font-size:0.9em;">Modelagem e Simulacao do Controlador PID</li>
+        <li style="font-size:0.9em;">Resultados Experimentais</li>
+        <li style="font-size:0.9em;">Conclusao e Trabalhos Futuros</li>
+      </ol>
+    </div>
+  </div>
+  <aside class="notes">
+    Apresentar brevemente a estrutura. Nao se demorar aqui.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 1. INTRODUCAO E CONTEXTO INDUSTRIAL (Slides 3-4)              -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 3: Introducao — Contexto -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>INTRODUCAO E CONTEXTO INDUSTRIAL</h2>
+    <div class="accent-bar"></div>
+    <div class="two-columns panel">
+      <div>
+        <div class="card">
+          <h3>Tractian</h3>
+          <ul>
+            <li>Plataforma de monitoramento de ativos industriais</li>
+            <li>Vibracao, temperatura, corrente</li>
+            <li>+X mil ativos monitorados em Y plantas</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>O Laboratorio</h3>
+          <ul>
+            <li>Bancada multiensaio para validacao de motores e sensores</li>
+            <li>Publico: equipes de engenharia, qualidade e P&amp;D</li>
+          </ul>
+        </div>
+      </div>
+      <div class="placeholder">
+        <span class="ph-icon">📷</span>
+        Foto da bancada / laboratorio
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "A Tractian monitora mais de X mil ativos em Y plantas. O laboratorio e onde validamos os sensores que vao para campo — e onde este projeto nasceu."
+  </aside>
+</section>
+
+<!-- SLIDE 4: Introducao — Problematica -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>INTRODUCAO E CONTEXTO INDUSTRIAL</h2>
+    <div class="accent-bar"></div>
+    <h3>Problematica — Operacao Manual da Bancada</h3>
+    <div class="two-columns panel">
+      <div>
+        <ul>
+          <li>Operador ajustava frequencia do freio na IHM local</li>
+          <li>Processo manual: reduzir rotacao, forcar escorregamento, observar amperimetro</li>
+          <li><strong>Ineficiencia</strong> — &gt;40s para estabilizar carga</li>
+          <li><strong>Sem repetibilidade</strong> — resultado depende do operador</li>
+          <li><strong>Risco termico</strong> — sobrecarga pode ultrapassar curva IxT</li>
+          <li><strong>Sem rastreabilidade</strong> — nenhum dado gravado</li>
+        </ul>
+      </div>
+      <div class="figure-container">
+        <img src="../monografia/figures/fig_comparacao_malhas.png" alt="Comparacao malha aberta vs fechada">
+        <p class="figure-caption">Malha aberta vs malha fechada</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "O operador precisava ficar o tempo todo olhando o display do inversor, ajustando Hz por Hz. Sem padronizacao e sem dados gravados."
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 2. OBJETIVOS (Slide 5)                                        -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 5: Objetivos -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>OBJETIVOS</h2>
+    <div class="accent-bar"></div>
+    <div class="card" style="margin-bottom: 20px;">
+      <h3>Objetivo Geral</h3>
+      <p>Desenvolver um sistema de controle e automacao de carga para bancada de ensaios de motores de inducao trifasicos, substituindo a operacao manual por um controlador PID embarcado com supervisao remota via interface web.</p>
+    </div>
+    <h3>Objetivos Especificos</h3>
+    <div style="max-width: 800px; margin-top: 8px;">
+      <div class="card" style="margin-bottom: 10px;">
+        <p><strong>1.</strong> Automatizar a aplicacao de carga via controlador PID em malha fechada</p>
+      </div>
+      <div class="card" style="margin-bottom: 10px;">
+        <p><strong>2.</strong> Garantir repetibilidade e rastreabilidade dos ensaios com receitas reutilizaveis e exportacao de dados</p>
+      </div>
+      <div class="card" style="margin-bottom: 10px;">
+        <p><strong>3.</strong> Implementar camadas de seguranca autonomas (interlock, watchdog, protecao IxT, sobrecorrente)</p>
+      </div>
+      <div class="card" style="margin-bottom: 10px;">
+        <p><strong>4.</strong> Desenvolver interface de supervisao web para configuracao, controle e monitoramento em tempo real</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Ler o objetivo geral e apontar cada especifico brevemente. Nao se aprofundar — o desenvolvimento vem depois.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 3. METODOLOGIA (Slide 6)                                      -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 6: Metodologia -->
+<section data-background-image="template_assets/image2.jpeg" data-background-size="cover">
+  <div class="slide-content">
+    <h2>METODOLOGIA</h2>
+    <div class="accent-bar"></div>
+    <div class="two-columns">
+      <div>
+        <div class="card" style="margin-bottom: 12px;">
+          <h3>Abordagem</h3>
+          <ul>
+            <li>Desenvolvimento iterativo com validacao incremental</li>
+            <li>Simulacao antes de implementacao em bancada</li>
+            <li>Divisao por dominio: hardware, firmware, software, gestao</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ferramentas e Tecnologias</h3>
+          <ul>
+            <li><strong>Hardware:</strong> Arduino Opta WiFi, inversores WEG CFW500</li>
+            <li><strong>Firmware:</strong> C++ embarcado, Modbus RTU, MQTT</li>
+            <li><strong>Software:</strong> React, Tailwind CSS, Mosquitto</li>
+            <li><strong>Simulacao:</strong> Python (scipy, matplotlib)</li>
+            <li><strong>Versionamento:</strong> Git</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="placeholder" style="min-height: 320px;">
+          <span class="ph-icon">📐</span>
+          Diagrama de metodologia / fluxo de desenvolvimento<br>
+          (Requisitos → Simulacao → Firmware → Interface → Integracao → Validacao)
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Destacar que a simulacao precedeu a implementacao real, validando os parametros PID antes de colocar na bancada.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 4. FUNDAMENTACAO TEORICA (Slide 7)                            -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 7: Fundamentacao Teorica -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>FUNDAMENTACAO TEORICA</h2>
+    <div class="accent-bar"></div>
+    <div class="two-columns">
+      <div>
+        <div class="card" style="margin-bottom: 12px;">
+          <h3>Motor de Inducao Trifasico (MIT)</h3>
+          <ul>
+            <li>Principio de funcionamento e escorregamento</li>
+            <li>Curvas de torque x velocidade</li>
+            <li>Acionamento por inversor de frequencia (V/f e VVW)</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-bottom: 12px;">
+          <h3>Controlador PID</h3>
+          <ul>
+            <li>Acao proporcional, integral e derivativa</li>
+            <li>Discretizacao para sistemas embarcados</li>
+            <li>Anti-windup por clamping</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom: 12px;">
+          <h3>Comunicacao Industrial</h3>
+          <ul>
+            <li>Modbus RTU sobre RS-485: mestre-escravo, CRC, polling</li>
+            <li>MQTT: publish/subscribe, QoS, broker local</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Protecao de Motores</h3>
+          <ul>
+            <li>Curva IxT (imagem termica)</li>
+            <li>Frenagem reostatica e dissipacao no barramento CC</li>
+            <li>Interlocks e watchdog de comunicacao</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Passar rapidamente pelos conceitos. A banca conhece a teoria — o slide serve como referencia, nao como aula.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 5. ARQUITETURA DO SISTEMA — HARDWARE E COMUNICACAO (Slides 8-10) -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 8: Arquitetura — Visao Geral -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>ARQUITETURA DO SISTEMA — HARDWARE E COMUNICACAO</h2>
+    <div class="accent-bar"></div>
+    <h3>Visao Geral — 3 Camadas</h3>
+    <div class="two-columns panel">
+      <div>
+        <div class="card">
+          <h3>Camada de Supervisao</h3>
+          <p>Browser (React SPA) &harr; Mosquitto (MQTT Broker)</p>
+          <p style="color: var(--text-light); font-size:0.75em;">WiFi / WebSocket</p>
+        </div>
+        <div class="card">
+          <h3>Camada de Controle</h3>
+          <p>Arduino Opta WiFi (PID + Modbus Master)</p>
+          <p style="color: var(--text-light); font-size:0.75em;">WiFi &uarr; / RS-485 &darr;</p>
+        </div>
+        <div class="card">
+          <h3>Camada de Campo</h3>
+          <p>CFW500 #1 (MUT) + CFW500 #2 (Freio) + Motores</p>
+          <p style="color: var(--text-light); font-size:0.75em;">Modbus RTU / RS-485</p>
+        </div>
+      </div>
+      <div class="placeholder">
+        <span class="ph-icon">📐</span>
+        Diagrama visual da arquitetura 3 camadas
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "Tres camadas classicas de automacao industrial: campo, controle e supervisao. Cada uma com seu protocolo adequado."
+  </aside>
+</section>
+
+<!-- SLIDE 9: Arquitetura — Modbus RTU -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>ARQUITETURA DO SISTEMA — HARDWARE E COMUNICACAO</h2>
+    <div class="accent-bar"></div>
+    <h3>Protocolo Modbus RTU sobre RS-485</h3>
+    <div class="two-columns panel">
+      <div>
+        <div class="placeholder" style="min-height:80px; margin-bottom:12px;">
+          <span class="ph-icon">📐</span>
+          Diagrama barramento RS-485 daisy-chain<br>
+          Mestre (Opta) → Escravo 1 (MUT) → Escravo 2 (Freio)
+        </div>
+        <table class="table-senai">
+          <thead>
+            <tr><th>Registrador</th><th>Descricao</th><th>Uso</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>P0003</td><td>Corrente do motor</td><td>Feedback PID</td></tr>
+            <tr><td>P0400</td><td>Frequencia de saida</td><td>Monitoracao</td></tr>
+            <tr><td>P0681</td><td>Referencia velocidade</td><td>Controle freio</td></tr>
+            <tr><td>P0682</td><td>Comando via serial</td><td>Run/Stop</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Especificacoes</h3>
+          <ul>
+            <li>Protocolo: Modbus RTU</li>
+            <li>Meio fisico: RS-485 half-duplex</li>
+            <li>Topologia: daisy-chain</li>
+            <li>Polling: a cada 200ms</li>
+            <li>Baud rate: 19200 bps</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "O Modbus e o protocolo industrial mais utilizado no mundo. Escolhemos RTU sobre RS-485 pela robustez em ambiente com ruido eletromagnetico."
+  </aside>
+</section>
+
+<!-- SLIDE 10: Arquitetura — MQTT -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>ARQUITETURA DO SISTEMA — HARDWARE E COMUNICACAO</h2>
+    <div class="accent-bar"></div>
+    <h3>Protocolo MQTT — IoT Industrial</h3>
+    <div class="two-columns panel">
+      <div>
+        <div class="placeholder" style="min-height: 80px; margin-bottom: 12px;">
+          <span class="ph-icon">📐</span>
+          Diagrama Publish/Subscribe<br>
+          UI &harr; Broker (Mosquitto) &harr; Opta
+        </div>
+        <div class="card">
+          <ul>
+            <li>Broker local — nenhum dado na nuvem</li>
+            <li>QoS 0 para telemetria, QoS 1 para comandos</li>
+            <li>JSON como payload</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <table class="table-senai">
+          <thead>
+            <tr><th>Topico</th><th>Direcao</th><th>Funcao</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>bench/recipe</td><td>UI → Opta</td><td>Envio de receita</td></tr>
+            <tr><td>bench/power</td><td>UI → Opta</td><td>Enable / Start / Stop</td></tr>
+            <tr><td>bench/telemetry</td><td>Opta → UI</td><td>Dados tempo real</td></tr>
+            <tr><td>bench/status</td><td>Opta → UI</td><td>Estado da maquina</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "MQTT e leve, assincrono e perfeito para IoT industrial. O broker roda localmente, garantindo seguranca da informacao."
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 6. ARQUITETURA DO SISTEMA — SOFTWARE EMBARCADO (Slides 11-12) -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 11: Software Embarcado — Maquina de Estados -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>ARQUITETURA DO SISTEMA — SOFTWARE EMBARCADO</h2>
+    <div class="accent-bar"></div>
+    <h3>Firmware — Maquina de Estados</h3>
+    <div class="state-flow">
+      <div class="state-box">IDLE</div>
+      <span class="state-arrow">→</span>
+      <div class="state-box">CONFIGURED</div>
+      <span class="state-arrow">→</span>
+      <div class="state-box active">RUNNING</div>
+      <span class="state-arrow">→</span>
+      <div class="state-box fault">FAULT</div>
+    </div>
+    <p style="text-align:center; color:var(--text-light); font-size:0.75em;">Fases dentro de RUNNING:</p>
+    <div class="state-flow">
+      <div class="state-box" style="border-color:#f59e0b;">RAMP_UP</div>
+      <span class="state-arrow">→</span>
+      <div class="state-box active">STEADY</div>
+      <span class="state-arrow">→</span>
+      <div class="state-box" style="border-color:#f59e0b;">RAMP_DOWN</div>
+    </div>
+    <div class="card" style="margin-top: 16px;">
+      <ul>
+        <li>Firmware e <strong>autonomo</strong>: gerencia fases, segmentos e seguranca sem depender da UI</li>
+        <li>Se a UI cair → firmware para o motor sozinho</li>
+        <li>Se o tempo acabar → desacelera automaticamente</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    "O firmware e a autoridade. Se a UI cair, o firmware para o motor sozinho. Se o tempo acabar, ele desacelera sozinho."
+  </aside>
+</section>
+
+<!-- SLIDE 12: Software Embarcado — Seguranca em Camadas -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>ARQUITETURA DO SISTEMA — SOFTWARE EMBARCADO</h2>
+    <div class="accent-bar"></div>
+    <h3>Sistema de Seguranca em Camadas</h3>
+    <div class="two-columns panel">
+      <div>
+        <div class="safety-layer">
+          <span class="safety-num">1</span>
+          <div><strong>Falha do inversor (P0049)</strong><br>→ parada de emergencia</div>
+        </div>
+        <div class="safety-layer">
+          <span class="safety-num">2</span>
+          <div><strong>Sobrecorrente (110% In)</strong><br>→ parada de emergencia</div>
+        </div>
+        <div class="safety-layer">
+          <span class="safety-num">3</span>
+          <div><strong>Watchdog MQTT (5s)</strong><br>→ parada de emergencia</div>
+        </div>
+        <div class="safety-layer">
+          <span class="safety-num">4</span>
+          <div><strong>Perda WiFi</strong><br>→ parada de emergencia</div>
+        </div>
+        <div class="safety-layer">
+          <span class="safety-num">5</span>
+          <div><strong>Perda MQTT</strong><br>→ parada de emergencia</div>
+        </div>
+      </div>
+      <div class="figure-container">
+        <img src="../monografia/figures/fig_curva_ixt.png" alt="Curva IxT" style="max-height:220px;">
+        <p class="figure-caption">Curva IxT — protecao termica autonoma</p>
+        <div class="card" style="margin-top:10px; font-size:0.8em;">
+          <p>Protecao IxT ativa <strong>autonomamente</strong> no inversor — independente do PID.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "Sao 5 camadas de protecao sobrepostas. Mesmo que o PID falhe, o inversor ainda protege o motor pela curva termica."
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 7. ARQUITETURA DO SISTEMA — INTERFACE DE SUPERVISAO (Slides 13-14) -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 13: Interface de Supervisao — Telas -->
+<section data-background-image="template_assets/image2.jpeg" data-background-size="cover">
+  <div class="slide-content">
+    <h2>ARQUITETURA DO SISTEMA — INTERFACE DE SUPERVISAO</h2>
+    <div class="accent-bar"></div>
+    <h3>Multi-Test Bench Supervisor — SPA React</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;">
+      <div class="placeholder" style="min-height: 180px;">
+        <span class="ph-icon">🖥️</span>
+        Screenshot: System Status (/status)
+      </div>
+      <div class="placeholder" style="min-height: 180px;">
+        <span class="ph-icon">🖥️</span>
+        Screenshot: Motor Profiles (/motors)
+      </div>
+      <div class="placeholder" style="min-height: 180px;">
+        <span class="ph-icon">🖥️</span>
+        Screenshot: Test Recipes (/recipes)
+      </div>
+      <div class="placeholder" style="min-height: 180px;">
+        <span class="ph-icon">🖥️</span>
+        Screenshot: Test Execution (/telemetry)
+      </div>
+    </div>
+    <p style="text-align:center; color: var(--text-light); font-size:0.65em; margin-top:8px;">
+      SPA em React + Tailwind CSS — fluxo guiado de 4 etapas
+    </p>
+  </div>
+  <aside class="notes">
+    "Desenvolvemos uma SPA em React que substitui completamente o Node-RED. O operador segue um fluxo guiado de 4 etapas."
+  </aside>
+</section>
+
+<!-- SLIDE 14: Interface de Supervisao — Modos de Teste -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>ARQUITETURA DO SISTEMA — INTERFACE DE SUPERVISAO</h2>
+    <div class="accent-bar"></div>
+    <h3>Modos de Teste — Continuo e Ciclos de Carga</h3>
+    <div class="two-columns panel">
+      <div>
+        <div class="card">
+          <h3>Modo Continuo</h3>
+          <p>Carga fixa por tempo determinado</p>
+          <div class="timeline" style="margin-top:8px;">
+            <div class="segment ramp">Ramp Up</div>
+            <span class="state-arrow">→</span>
+            <div class="segment load" style="min-width:120px;">Carga Fixa</div>
+            <span class="state-arrow">→</span>
+            <div class="segment ramp">Ramp Down</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Modo Ciclico</h3>
+          <p>Ate 3 segmentos com cargas diferentes</p>
+          <div class="timeline" style="margin-top:8px;">
+            <div class="segment load">Seg 1<br>0%</div>
+            <span class="state-arrow">→</span>
+            <div class="segment load2">Seg 2<br>50%</div>
+            <span class="state-arrow">→</span>
+            <div class="segment load3">Seg 3<br>100%</div>
+          </div>
+        </div>
+      </div>
+      <div class="placeholder">
+        <span class="ph-icon">📊</span>
+        Timeline visual dos segmentos<br>com ramp-up e ramp-down
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "O operador pode criar receitas reutilizaveis. O motor nao para entre segmentos — apenas a carga muda."
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 8. MODELAGEM E SIMULACAO DO CONTROLADOR PID (Slides 15-17)    -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 15: Modelagem PID — Malha Fechada -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>MODELAGEM E SIMULACAO DO CONTROLADOR PID</h2>
+    <div class="accent-bar"></div>
+    <h3>Diagrama de Blocos — Malha Fechada</h3>
+    <div class="placeholder" style="min-height: 100px; margin-bottom: 14px;">
+      <span class="ph-icon">📐</span>
+      Diagrama de blocos da malha fechada:<br>
+      Setpoint (carga% x In) → Erro → PID → Freq Freio (P0681) → Planta → Corrente MUT (P0003) → Realimentacao
+    </div>
+    <div class="card">
+      <h3>Equacao PID Discreta</h3>
+      <p style="text-align:center; font-family:monospace; font-size:1.0em; padding:6px;">
+        u[k] = Kp·e[k] + Ki·Ts·Σe[k] + Kd·(e[k] - e[k-1])/Ts
+      </p>
+      <ul>
+        <li>Variavel controlada: <strong>corrente do MUT</strong> (P0003)</li>
+        <li>Variavel manipulada: <strong>frequencia do freio</strong> (P0681)</li>
+        <li>Periodo de amostragem: <strong>200ms</strong></li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    "O PID le a corrente real do motor teste a cada 200ms e ajusta a frequencia do freio para manter a carga desejada. E o mesmo principio de um cruise control."
+  </aside>
+</section>
+
+<!-- SLIDE 16: Modelagem PID — Parametros e Anti-Windup -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>MODELAGEM E SIMULACAO DO CONTROLADOR PID</h2>
+    <div class="accent-bar"></div>
+    <h3>Parametros e Anti-Windup</h3>
+    <div class="two-columns">
+      <div>
+        <table class="table-senai">
+          <thead>
+            <tr><th>Param.</th><th>Valor</th><th>Funcao</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Kp</strong></td><td>2.0</td><td>Correcao proporcional ao erro</td></tr>
+            <tr><td><strong>Ki</strong></td><td>0.5</td><td>Eliminacao do erro em regime</td></tr>
+            <tr><td><strong>Kd</strong></td><td>0.1</td><td>Amortecimento de transitorios</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="card" style="border-left-color: var(--senai-red);">
+          <h3>Anti-Windup</h3>
+          <p>Sem anti-windup, o integrador acumula erro quando a saida satura (0 ou 60 Hz).</p>
+          <p>Resultado: <strong>overshoot enorme</strong> quando volta a faixa controlavel.</p>
+          <p style="margin-top:8px; color:#22c55e; font-weight:600;">Solucao: clamping do integrador nos limites de saturacao.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "Sem anti-windup, o integrador acumula erro quando o freio esta no limite e causa overshoot enorme quando volta a faixa controlavel."
+  </aside>
+</section>
+
+<!-- SLIDE 17: Simulacao — Resposta ao Degrau -->
+<section data-background-image="template_assets/image2.jpeg" data-background-size="cover">
+  <div class="slide-content">
+    <h2>MODELAGEM E SIMULACAO DO CONTROLADOR PID</h2>
+    <div class="accent-bar"></div>
+    <h3>Resposta ao Degrau — Validacao por Simulacao</h3>
+    <div class="two-columns">
+      <div class="figure-container">
+        <img src="../monografia/figures/fig_resposta_pid.png" alt="Resposta PID ao degrau">
+        <p class="figure-caption">Resposta ao degrau — simulacao Python</p>
+      </div>
+      <div class="figure-container">
+        <img src="../monografia/figures/fig_comparacao_malhas.png" alt="Malha aberta vs fechada">
+        <p class="figure-caption">Comparativo: malha aberta vs malha fechada</p>
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric">
+        <div class="value">21.4%</div>
+        <div class="label">Overshoot</div>
+      </div>
+      <div class="metric">
+        <div class="value">14.1s</div>
+        <div class="label">Tempo de acomodacao</div>
+      </div>
+      <div class="metric">
+        <div class="value">0</div>
+        <div class="label">Erro em regime</div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "A simulacao previu 14 segundos para estabilizar. Os ganhos foram validados em Python antes de embarcar no Opta."
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 9. RESULTADOS EXPERIMENTAIS (Slides 18-19)                    -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 18: Resultados — Comparativo -->
+<section data-background-image="template_assets/image2.jpeg" data-background-size="cover">
+  <div class="slide-content">
+    <h2>RESULTADOS EXPERIMENTAIS</h2>
+    <div class="accent-bar"></div>
+    <h3>Comparativo — Antes vs Depois</h3>
+    <table class="vs-table">
+      <thead>
+        <tr><th>Antes (Manual)</th><th>Depois (Automatizado)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ajuste manual Hz por Hz</td>
+          <td>Controle PID automatico</td>
+        </tr>
+        <tr>
+          <td>&gt;40 segundos para estabilizar</td>
+          <td>14 segundos (PID)</td>
+        </tr>
+        <tr>
+          <td>Sem rastreabilidade</td>
+          <td>CSV exportavel com todos os dados</td>
+        </tr>
+        <tr>
+          <td>Risco termico sem intervencao</td>
+          <td>5 camadas de protecao autonomas</td>
+        </tr>
+        <tr>
+          <td>Operador no loop</td>
+          <td>Totalmente autonomo</td>
+        </tr>
+        <tr>
+          <td>Ensaios unicos, nao reproduziveis</td>
+          <td>Receitas reutilizaveis e padronizadas</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <aside class="notes">
+    "Nao apenas resolvemos um problema real, como exercitamos praticamente todas as disciplinas do curso em uma aplicacao integrada."
+  </aside>
+</section>
+
+<!-- SLIDE 19: Resultados — Demonstracao -->
+<section data-background-image="template_assets/image2.jpeg" data-background-size="cover">
+  <div class="slide-content">
+    <h2>RESULTADOS EXPERIMENTAIS</h2>
+    <div class="accent-bar"></div>
+    <h3>Demonstracao</h3>
+    <div class="placeholder" style="min-height: 360px; font-size: 0.9em;">
+      <span class="ph-icon" style="font-size:3em;">🎬</span>
+      Video / Demo ao vivo<br><br>
+      1. Criar receita com 3 ciclos de carga<br>
+      2. Enviar ao Opta<br>
+      3. Enable + Start<br>
+      4. Telemetria em tempo real com transicoes de segmento<br>
+      5. Ramp-down e export CSV
+    </div>
+  </div>
+  <aside class="notes">
+    "Vamos ver o sistema funcionando..." — Se demo ao vivo, ter video como backup.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- 10. CONCLUSAO E TRABALHOS FUTUROS (Slides 20-21)              -->
+<!-- ============================================================ -->
+
+<!-- SLIDE 20: Conclusao -->
+<section data-background-image="template_assets/image2.jpeg" data-background-size="cover">
+  <div class="slide-content">
+    <h2>CONCLUSAO E TRABALHOS FUTUROS</h2>
+    <div class="accent-bar"></div>
+    <h3>Conclusao</h3>
+    <div class="card" style="margin-bottom: 16px;">
+      <p>O sistema Multi-Test Bench Supervisor demonstrou ser uma solucao viavel para automacao de ensaios de motores de inducao trifasicos, atendendo aos objetivos propostos:</p>
+    </div>
+    <div class="two-columns">
+      <div>
+        <div class="competencia-grid">
+          <div class="competencia-item">Maquinas Eletricas</div>
+          <div class="competencia-item">Eletronica de Potencia</div>
+          <div class="competencia-item">Sistemas de Controle</div>
+          <div class="competencia-item">Comunicacao Industrial</div>
+          <div class="competencia-item">IoT Industrial</div>
+          <div class="competencia-item">Full-Stack Dev</div>
+          <div class="competencia-item">Projeto de Painel</div>
+          <div class="competencia-item">Parametrizacao Inversores</div>
+        </div>
+      </div>
+      <div>
+        <div class="competencia-grid">
+          <div class="competencia-item gestao">Gestao de Projeto</div>
+          <div class="competencia-item gestao">Orcamento e Viabilidade</div>
+          <div class="competencia-item gestao">Lideranca e Delegacao</div>
+          <div class="competencia-item gestao">Metodologia Agil</div>
+          <div class="competencia-item gestao">Documentacao Tecnica</div>
+          <div class="competencia-item gestao">Comunicacao Stakeholders</div>
+          <div class="competencia-item gestao">Resolucao de Problemas</div>
+          <div class="competencia-item gestao">Versionamento / Git</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    "O projeto exercitou o ciclo completo: do levantamento de requisitos ao comissionamento. Nao entregamos apenas codigo — entregamos um produto."
+  </aside>
+</section>
+
+<!-- SLIDE 21: Trabalhos Futuros -->
+<section data-background-image="template_assets/image3.png" data-background-size="cover">
+  <div class="slide-content">
+    <h2>CONCLUSAO E TRABALHOS FUTUROS</h2>
+    <div class="accent-bar"></div>
+    <h3>Possiveis Evolucoes</h3>
+    <div class="two-columns panel">
+      <div>
+        <div class="card" style="margin-bottom: 14px;">
+          <h3>Auto-tuning do PID</h3>
+          <p>Adaptar ganhos automaticamente por motor (relay feedback / Ziegler-Nichols online)</p>
+        </div>
+        <div class="card" style="margin-bottom: 14px;">
+          <h3>Banco de Dados Historico</h3>
+          <p>Rastreabilidade completa de ensaios com busca, filtros e comparacao temporal</p>
+        </div>
+        <div class="card" style="margin-bottom: 14px;">
+          <h3>Integracao OPC-UA</h3>
+          <p>Conexao com sistemas SCADA de nivel superior para supervisao centralizada</p>
+        </div>
+        <div class="card" style="margin-bottom: 14px;">
+          <h3>React Native (Mobile)</h3>
+          <p>Monitoramento e controle via dispositivo movel na planta</p>
+        </div>
+      </div>
+      <div class="placeholder">
+        <span class="ph-icon">📐</span>
+        Diagrama de evolucao / roadmap
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    Apresentar como evolucoes naturais, nao como limitacoes. Cada item e um projeto em si.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 22: ENCERRAMENTO                                        -->
+<!-- ============================================================ -->
+<section data-background-image="template_assets/image1.jpeg" data-background-size="cover">
+  <div class="slide-end-layout">
+    <h1>Obrigado</h1>
+    <div class="team-names">
+      Andre Guilherme Cruz<br>
+      Henrique Paulino Belisse<br>
+      Joao Victor Marques Bernardo<br>
+      Marcos Vinicius Barreto Lima
+    </div>
+    <div class="placeholder" style="min-height:100px; max-width:180px; margin:20px auto; border-color:rgba(255,255,255,0.4); color:rgba(255,255,255,0.7); background:rgba(255,255,255,0.1);">
+      <span class="ph-icon">🔗</span>
+      QR Code
+    </div>
+    <p style="color: rgba(255,255,255,0.7); font-size: 0.65em; margin-top: 8px;">
+      Projeto Integrador VI — Eletronica Industrial<br>
+      Centro Universitario SENAI Sao Paulo — 2026
+    </p>
+  </div>
+  <aside class="notes">
+    Agradecer a banca e abrir para perguntas.
+  </aside>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<!-- Reveal.js -->
+<script src="https://unpkg.com/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://unpkg.com/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    width: 1280,
+    height: 720,
+    margin: 0,
+    transition: 'fade',
+    transitionSpeed: 'default',
+    backgroundTransition: 'fade',
+    center: false,
+    plugins: [ RevealNotes ]
+  });
+</script>
+</body>
+</html>

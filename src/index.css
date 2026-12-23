@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ── Light theme (default) ── */
+  :root {
+    --surface-0: 249 250 251;   /* gray-50  — page / sidebar bg */
+    --surface-1: 255 255 255;   /* white    — cards */
+    --surface-2: 229 231 235;   /* gray-200 — hover / button bg */
+    --surface-3: 209 213 219;   /* gray-300 — toggle off / subtle bg */
+
+    --tx-primary:   17 24 39;   /* gray-900 */
+    --tx-secondary: 55 65 81;   /* gray-700 */
+    --tx-muted:    107 114 128; /* gray-500 */
+    --tx-faint:    156 163 175; /* gray-400 */
+    --tx-faintest: 209 213 219; /* gray-300 */
+
+    --border-default: 229 231 235; /* gray-200 */
+    --border-subtle:  243 244 246; /* gray-100 */
+    --border-strong:  209 213 219; /* gray-300 */
+
+    --input-bg:     255 255 255; /* white */
+    --input-border: 209 213 219; /* gray-300 */
+
+    --chart-grid: rgba(209,213,219,0.4);
+    --chart-tick: 107 114 128;
+  }
+
+  /* ── Dark theme ── */
+  .dark {
+    --surface-0: 17 24 39;   /* gray-900 */
+    --surface-1: 31 41 55;   /* gray-800 */
+    --surface-2: 55 65 81;   /* gray-700 */
+    --surface-3: 75 85 99;   /* gray-600 */
+
+    --tx-primary:   255 255 255; /* white */
+    --tx-secondary: 229 231 235; /* gray-200 */
+    --tx-muted:    156 163 175;  /* gray-400 */
+    --tx-faint:    107 114 128;  /* gray-500 */
+    --tx-faintest:  75 85 99;    /* gray-600 */
+
+    --border-default: 55 65 81;  /* gray-700 */
+    --border-subtle:  31 41 55;  /* gray-800 */
+    --border-strong:  75 85 99;  /* gray-600 */
+
+    --input-bg:     17 24 39;    /* gray-900 */
+    --input-border:  75 85 99;   /* gray-600 */
+
+    --chart-grid: rgba(75,85,99,0.3);
+    --chart-tick: 156 163 175;
+  }
+}
